@@ -1,0 +1,98 @@
+@import '@fontsource-variable/archivo';
+@import 'tailwindcss';
+
+/*
+ * Colors are named by their job, not their look: bg-card, text-muted, ...
+ * Each theme below gives them a value, so pages need no dark-mode code.
+ */
+@theme inline {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: var(--ground);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft); /* quiet tint behind icons */
+  --color-hero: var(--hero);
+  --color-brand: var(--brand); /* main buttons and links */
+  --color-on-brand: var(--on-brand);
+  --color-side: var(--side); /* sidebar */
+  --color-lime: #b7d75b; /* active item; same in both themes */
+  --color-on-lime: #173d30;
+  --color-chart: var(--chart);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --ground: #f3f5ef;
+  --card: #ffffff;
+  --ink: #1d3329;
+  --muted: #586a5e;
+  --line: #dce4d8;
+  --soft: #eaf2df;
+  --hero: #dce9c4;
+  --brand: #234c36;
+  --on-brand: #ffffff;
+  --side: #173d30;
+  --chart: #55842f;
+  --alert: #a3352a;
+  --alert-soft: #f8e4e0;
+  --warn: #7a5200;
+  --warn-soft: #fbefcf;
+  --good: #2c6239;
+  --good-soft: #e0f0dc;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #0f1913;
+  --card: #18251d;
+  --ink: #e7f0e6;
+  --muted: #a3b5a7;
+  --line: #2c3d32;
+  --soft: #25382b;
+  --hero: #213a2a;
+  --brand: #b7d75b;
+  --on-brand: #173d30;
+  --side: #0b130e;
+  --chart: #7ba33a;
+  --alert: #f2a094;
+  --alert-soft: #44241f;
+  --warn: #f0c566;
+  --warn-soft: #3d3216;
+  --good: #a3d6a0;
+  --good-soft: #213d27;
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans text-base text-ink antialiased;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid #a8c94f;
+    outline-offset: 2px;
+  }
+}
+
+/* On paper: only the receipt, in black on white. */
+@media print {
+  /* Without this the dark theme prints a black page around the receipt. */
+  :root[data-theme] {
+    color-scheme: light;
+  }
+  body {
+    background: #fff;
+  }
+}
