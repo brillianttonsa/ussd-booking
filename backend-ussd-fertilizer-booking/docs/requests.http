@@ -1,0 +1,114 @@
+# Ready-made requests. Install the "REST Client" extension in VS Code, start the
+# API with demo data (npm run db:seed:demo), then click "Send Request" from top to
+# bottom: later requests use the answers of earlier ones.
+
+@api = http://localhost:4000/api
+@token = {{login.response.body.$.accessToken}}
+@shopId = {{shops.response.body.$[0].id}}
+@productId = {{products.response.body.$[0].id}}
+@orderId = {{orders.response.body.$.items[0].id}}
+
+### Is the API working?
+GET {{api}}/health
+
+### Create an account
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "Neema Lema", "phone": "0712000003", "password": "Mbolea123!" }
+
+### Sign in (demo seller). Send this before the requests below.
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "phone": "0712000001", "password": "Mbolea123!" }
+
+### Who am I?
+GET {{api}}/auth/me
+Authorization: Bearer {{token}}
+
+### Locations
+GET {{api}}/locations
+
+### My shops
+# @name shops
+GET {{api}}/shops
+Authorization: Bearer {{token}}
+
+### Create another shop
+POST {{api}}/shops
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Asha Agro Mlimba", "locationId": 5 }
+
+### Rename a shop
+PATCH {{api}}/shops/{{shopId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Asha Agro Ifakara" }
+
+### Products of my shop
+# @name products
+GET {{api}}/shops/{{shopId}}/products
+Authorization: Bearer {{token}}
+
+### Add a product
+POST {{api}}/shops/{{shopId}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "CAN 50kg", "quantity": 20, "priceTzs": 68000 }
+
+### Change a price
+PATCH {{api}}/shops/{{shopId}}/products/{{productId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "priceTzs": 96000 }
+
+### Add 10 delivered bags
+POST {{api}}/shops/{{shopId}}/products/{{productId}}/restock
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "quantity": 10 }
+
+### Waiting orders. To create one, run: npm run ussd -- 0754000111
+# @name orders
+GET {{api}}/orders?status=pending
+Authorization: Bearer {{token}}
+
+### Find an order by code, name or phone
+GET {{api}}/orders?search=0754000111
+Authorization: Bearer {{token}}
+
+### Hand over the first waiting order
+POST {{api}}/orders/{{orderId}}/collect
+Authorization: Bearer {{token}}
+
+### Cancel the first waiting order
+POST {{api}}/orders/{{orderId}}/cancel
+Authorization: Bearer {{token}}
+
+### Dashboard figures
+GET {{api}}/reports/summary?days=30
+Authorization: Bearer {{token}}
+
+### SMS messages
+GET {{api}}/notifications
+Authorization: Bearer {{token}}
+
+### USSD: dial. Use a new sessionId for every call; add ?key=... if it is set.
+POST {{api}}/ussd/callback
+Content-Type: application/x-www-form-urlencoded
+
+sessionId=http-1&phoneNumber=%2B255754000111&text=
+
+### USSD: press 1 in the same call
+POST {{api}}/ussd/callback
+Content-Type: application/x-www-form-urlencoded
+
+sessionId=http-1&phoneNumber=%2B255754000111&text=1
