@@ -1,0 +1,61 @@
+# Runs the production version: database, API and dashboard.
+#   docker compose --env-file docker.env up --build -d
+name: mbolea-kiganjani
+
+x-api: &api
+  build: ./backend-ussd-fertilizer-booking
+  image: mbolea-api
+  environment:
+    DATABASE_URL: postgresql://mbolea:${POSTGRES_PASSWORD:?set it in docker.env}@db:5432/mbolea_kiganjani
+    JWT_SECRET: ${JWT_SECRET:?set it in docker.env}
+    USSD_CALLBACK_KEY: ${USSD_CALLBACK_KEY:?set it in docker.env}
+    SMS_PROVIDER: ${SMS_PROVIDER:-log}
+    AT_USERNAME: ${AT_USERNAME:-}
+    AT_API_KEY: ${AT_API_KEY:-}
+    AT_SENDER_ID: ${AT_SENDER_ID:-}
+    TRUST_PROXY: ${TRUST_PROXY:-1}
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mbolea
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in docker.env}
+      POSTGRES_DB: mbolea_kiganjani
+    volumes:
+      # Since version 18 the image keeps its data one folder higher than before.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # -h waits for the real server, not the temporary first-run one.
+      test: pg_isready -h 127.0.0.1 -U mbolea -d mbolea_kiganjani
+      interval: 5s
+      retries: 12
+
+  # Prepares the database, then stops. The API starts only if this succeeds.
+  migrate:
+    <<: *api
+    command: sh -c "node dist/database/scripts/migrate.js && node dist/database/scripts/seed.js"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: ./frontend-ussd-fertilizer-booking
+    image: mbolea-web
+    restart: unless-stopped
+    ports:
+      - '${WEB_PORT:-8080}:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:
